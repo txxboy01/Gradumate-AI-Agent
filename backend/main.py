@@ -6,8 +6,9 @@
   1. ChromaDB 벡터 검색으로 질문과 관련된 편람 조항 후보를 추출한다 (실측 코사인 유사도 포함).
      질문에 학과명(인공지능공학부/전기공학과/전자공학과)이 있으면 그 학과 조항을 우선
      노출하도록 재정렬한다 - 표시되는 유사도 값 자체는 건드리지 않는다.
-  2. 검색된 조항 + 이전 대화 턴을 함께 Ollama(Llama 3.1)에 전달해 맥락을 유지한 답변을 생성한다.
-  3. Ollama 호출이 실패해도 검색된 조항(citations)은 항상 반환한다 - 답변 생성만 실패할 뿐
+  2. 검색된 조항 + 이전 대화 턴을 함께 LLM(로컬 Ollama 또는 배포용 Groq, LLM_PROVIDER로 전환)에
+     전달해 맥락을 유지한 답변을 생성한다.
+  3. LLM 호출이 실패해도 검색된 조항(citations)은 항상 반환한다 - 답변 생성만 실패할 뿐
      "근거를 찾는 것" 자체는 결정론적 벡터 검색이라 항상 성공한다.
 
 프로젝트 루트(backend/의 상위 디렉터리)에서 실행:
@@ -34,7 +35,7 @@ logger = logging.getLogger("gradumate")
 # 모델을 호스팅해주는 Groq API를 대신 호출한다 - 프롬프트/파이프라인은 100% 동일.
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "ollama")
 OLLAMA_MODEL = "llama3.1"
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
 
 if LLM_PROVIDER == "groq":
     from groq import Groq
@@ -68,8 +69,8 @@ GREETING_ANSWER = (
 )
 
 FALLBACK_ANSWER = (
-    "죄송합니다, 지금 AI 답변 생성에 실패했습니다 (Ollama 서버가 꺼져 있거나 "
-    f"'{OLLAMA_MODEL}' 모델이 설치되지 않았을 수 있습니다). "
+    "죄송합니다, 지금 AI 답변 생성에 실패했습니다 "
+    f"({'Groq API 호출 실패 - 키/한도를 확인해주세요' if LLM_PROVIDER == 'groq' else f'Ollama 서버가 꺼져 있거나 {OLLAMA_MODEL} 모델이 설치되지 않았을 수 있습니다'}). "
     "아래 검색된 편람 조항을 직접 참고해주세요."
 )
 
