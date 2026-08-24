@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Consolas", ui-monospace, "SFMono-Regular", monospace;
+
+  /* emerald sequential ramp - matches presentation.html's Clean Modern Light theme */
+  --color-brand-100: #ecfdf5;
+  --color-brand-150: #d7f5e6;
+  --color-brand-200: #bfefd6;
+  --color-brand-250: #a3e6c2;
+  --color-brand-300: #7fd9a8;
+  --color-brand-350: #34d399;
+  --color-brand-400: #10b981;
+  --color-brand-450: #059669;
+  --color-brand-500: #047857;
+  --color-brand-550: #036c4d;
+  --color-brand-600: #065f46;
+  --color-brand-650: #065f46;
+  --color-brand-700: #064e3b;
+
+  /* fixed status palette - never reused for series identity */
+  --color-status-good: #0ca30c;
+  --color-status-warning: #fab219;
+  --color-status-serious: #ec835a;
+  --color-status-critical: #dc2626;
+
+  /* ink / surface tokens - clean modern light (slate-50/900) */
+  --color-ink-primary: #0f172a;
+  --color-ink-secondary: #475569;
+  --color-ink-muted: #64748b;
+  --color-surface: #ffffff;
+  --color-surface-page: #f8fafc;
+  --color-gridline: #e2e8f0;
+  --color-hairline: #e2e8f0;
+}
+
+body {
+  background-color: var(--color-surface-page);
+  background-image: radial-gradient(ellipse at top left, rgba(16, 185, 129, 0.08), transparent 50%),
+    radial-gradient(ellipse at bottom right, rgba(6, 182, 212, 0.08), transparent 50%);
+  color: var(--color-ink-primary);
+  font-variant-numeric: proportional-nums;
+}

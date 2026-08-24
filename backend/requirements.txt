@@ -1,0 +1,16 @@
+# GraduMate Local v2.0 - Backend dependencies (100% free / local / open-source stack)
+
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.7.0
+
+# Local LLM (Ollama Llama 3.1) client
+ollama>=0.2.1
+
+# Embeddings (jhgan/ko-sroberta-multitask runs on top of sentence-transformers)
+sentence-transformers>=3.0.0
+
+# RAG stack: LangChain + Chroma (in-memory vector store)
+langchain-community>=0.2.6
+langchain-chroma>=0.1.2
+chromadb>=0.5.0

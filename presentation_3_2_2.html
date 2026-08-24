@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GraduMate SCNU — 발표자료</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Pretendard', 'Inter', 'system-ui', 'sans-serif'] },
+        colors: {
+          emerald: { 400: '#34D399', 500: '#10B981', 600: '#059669' },
+          cyan: { 400: '#22D3EE', 500: '#06B6D4', 600: '#0891B2' },
+        },
+      },
+    },
+  };
+</script>
+
+<style>
+  * { -webkit-font-smoothing: antialiased; }
+  html, body { margin: 0; padding: 0; background: #F8FAFC; }
+  body { font-family: 'Pretendard', 'Inter', system-ui, sans-serif; }
+
+  #deck {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at top left, rgba(16,185,129,0.08), transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(6,182,212,0.08), transparent 50%),
+                #F8FAFC;
+  }
+
+  .slide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1280px;
+    height: 720px;
+    transform-origin: center center;
+    display: none;
+    flex-direction: column;
+    padding: 60px 88px;
+    box-sizing: border-box;
+    color: #0F172A;
+  }
+  .slide.active { display: flex; }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
+  }
+
+  .grad-text {
+    background: linear-gradient(90deg, #059669, #0891B2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .eyebrow {
+    font-family: 'Consolas', ui-monospace, monospace;
+    letter-spacing: 0.18em;
+  }
+
+  /* -------- nav chrome (screen only) -------- */
+  #nav {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 50;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+  }
+  #nav button {
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    transition: background 0.15s, color 0.15s;
+  }
+  #nav button:hover { background: #F1F5F9; color: #0F172A; }
+  #counter {
+    font-family: 'Consolas', ui-monospace, monospace;
+    font-size: 13px;
+    color: #475569;
+    min-width: 52px;
+    text-align: center;
+  }
+
+  /* -------- print: stack every slide as one PDF page each -------- */
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    html, body { background: #F8FAFC !important; }
+    #nav { display: none !important; }
+    #deck { width: auto; height: auto; overflow: visible; }
+    .slide {
+      display: flex !important;
+      position: relative !important;
+      top: auto; left: auto;
+      transform: none !important;
+      width: 100vw;
+      height: 100vh;
+      page-break-after: always;
+      break-after: page;
+    }
+    .glass { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- ============================================================ SLIDE 1 : 표지 -->
+  <section class="slide active" style="justify-content:center;">
+    <div class="inline-flex items-center gap-2 self-start px-5 py-2.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 mb-8">
+      <i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>
+      <span class="text-base font-extrabold">2026 AI인재양성부트캠프 사업단 출품작</span>
+    </div>
+
+    <h1 class="text-[104px] leading-none font-extrabold tracking-tight">
+      <span class="text-slate-900">Gradu</span><span class="grad-text">Mate</span>
+    </h1>
+    <div class="flex items-center gap-3 mt-3 mb-8">
+      <span class="eyebrow text-2xl font-bold text-cyan-600">SCNU</span>
+      <span class="h-6 w-px bg-slate-300"></span>
+      <span class="text-lg text-slate-600">교육과정 편람 기반 순천대 AI 에이전트</span>
+    </div>
+
+    <p class="text-2xl text-slate-700 max-w-[860px] leading-snug mb-10">
+      2023 교육과정 편람에 기반하여 학과별 규정을 정확한 근거 조항과 함께 찾아주는
+      <span class="text-slate-900 font-semibold">순천대 AI 에이전트</span>
+    </p>
+
+    <div class="flex flex-wrap gap-3">
+      <span class="px-4 py-2 rounded-lg glass text-sm font-semibold text-slate-700">#인공지능공학부</span>
+      <span class="px-4 py-2 rounded-lg glass text-sm font-semibold text-slate-700">#전기공학과</span>
+      <span class="px-4 py-2 rounded-lg glass text-sm font-semibold text-slate-700">#전자공학과</span>
+      <span class="px-4 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-sm font-semibold text-emerald-700">통합 지원</span>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 2 : 문제 정의 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">01. 문제 정의</div>
+    <h2 class="text-[32px] font-bold text-slate-900 mb-8 leading-snug">매 학기 반복되는 졸업 위기,<br />방대한 교육과정 편람이 너무 복잡하기 때문입니다</h2>
+
+    <div class="grid grid-cols-2 gap-8 flex-1">
+      <div class="glass rounded-2xl p-8 flex flex-col border-red-200">
+        <div class="inline-flex items-center gap-2 mb-5 self-start px-3 py-1 rounded-full bg-red-50 border border-red-200">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
+          <span class="text-xs font-bold text-red-700">제가 직접 겪은 실화 · 제19조 이수 상한선</span>
+        </div>
+        <p class="text-2xl font-bold text-slate-900 leading-snug mb-4">
+          4학년 졸업학기 직후 마주한 '6학점 미인정' 통보
+        </p>
+        <p class="text-sm text-slate-700 font-medium leading-relaxed mb-7">
+          교양 52학점을 이수했으나, 편람 속 '최대 46학점 인정 상한선'을 몰라 6학점이 제외된 실제 경험에서 출발했습니다.<br />
+          학우들이 복잡한 편람 규정 때문에 졸업 지연 등의 불이익을 겪지 않도록 돕고자 합니다.
+        </p>
+
+        <div class="mt-auto">
+          <p class="text-sm font-semibold text-slate-700 mb-2">총 이수 교양: 52학점</p>
+          <div class="h-7 rounded-xl overflow-hidden flex mt-2 mb-2 bg-slate-200">
+            <div class="w-[88%] bg-emerald-600 flex items-center px-3 text-xs font-bold text-white">정상 인정: 46학점</div>
+            <div class="w-[12%] bg-red-500 animate-pulse flex items-center justify-center text-xs font-bold text-white">-6학점</div>
+          </div>
+          <p class="text-red-600 text-xs">⚠️ 초과된 6학점은 졸업 소요 학점에서 제외</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <div class="glass rounded-2xl bg-amber-50/70 border-amber-200 p-6 flex-1 flex items-center">
+          <p class="text-base text-slate-700 font-medium leading-relaxed">
+            <span class="mr-1">📞</span>이건 저만의 이야기가 아닙니다 — 수강신청·졸업 시즌마다 학과 사무실엔 <span class="font-bold text-slate-900">"저 졸업 되나요?"</span> 같은 문의가 반복됩니다.
+          </p>
+        </div>
+        <div class="glass rounded-2xl bg-emerald-50/70 border-emerald-200 p-6 flex-1 flex items-center">
+          <p class="text-base text-emerald-900 font-semibold leading-relaxed">
+            <span class="mr-1">💡</span>사람이 방대한 법령을 다 외울 수 없다면, 실제 조항에 근거해
+            검증해 줄 AI가 필요합니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 3 : 핵심 기능 & 실제 동작 화면 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">02. 핵심 기능 &amp; UX</div>
+    <h2 class="text-[32px] font-bold text-slate-900 mb-6">어떤 질문도 놓치지 않는 GraduMate의 3대 핵심 엔진</h2>
+
+    <div class="flex flex-col gap-2.5 mb-5">
+      <div class="glass rounded-xl px-5 py-3.5 flex items-center gap-4">
+        <span class="text-xl shrink-0">💬</span>
+        <h3 class="text-lg font-bold text-slate-900 shrink-0 w-[210px]">멀티턴 대화 맥락 유지</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">학과명을 다시 묻지 않아도 이전 질문의 학과 맥락을 자동으로 유지합니다.</p>
+      </div>
+
+      <div class="glass rounded-xl px-5 py-3.5 flex items-center gap-4">
+        <span class="text-xl shrink-0">⚡</span>
+        <h3 class="text-lg font-bold text-slate-900 shrink-0 w-[210px]">3개 학과 자연어 라우팅</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">버튼 선택 없이 자연어 질문만으로 AI·전자·전기공학과 도메인을 자동 분류합니다.</p>
+      </div>
+
+      <div class="glass rounded-xl px-5 py-3.5 flex items-center gap-4">
+        <span class="text-xl shrink-0">🛡️</span>
+        <h3 class="text-lg font-bold text-slate-900 shrink-0 w-[210px]">1:1 조항 Citation 매핑</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">모든 답변 하단에 공식 편람 조항과 실측 유사도를 렌더링해 0-Hallucination을 지향합니다.</p>
+      </div>
+    </div>
+
+    <div class="glass rounded-2xl overflow-hidden flex-1 flex flex-col p-3">
+      <img src="chatbot_ui.png" alt="GraduMate 실제 구동 화면" class="w-full max-h-[300px] object-cover object-top rounded-xl border border-slate-200 shadow-md">
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 4 : 시스템 아키텍처 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">03. 시스템 파이프라인</div>
+    <h2 class="text-[32px] font-bold text-slate-900 mb-10">신뢰도를 보장하는 5-Step Agentic RAG 파이프라인</h2>
+
+    <div class="flex items-stretch gap-3 mb-10">
+      <div class="glass rounded-xl p-4 flex-1 flex flex-col text-center">
+        <p class="text-[10.5px] eyebrow text-slate-500 mb-1.5">STEP 1</p>
+        <p class="text-[13px] font-bold text-slate-900 leading-snug mb-2">Query +<br />Memory Buffer</p>
+        <p class="text-[10.5px] text-slate-500 leading-snug mt-auto">이전 대화 이력과 질문을 결합해 문맥 재구성</p>
+      </div>
+      <div class="flex items-center text-emerald-600"><i data-lucide="chevron-right" class="w-5 h-5"></i></div>
+      <div class="rounded-xl p-4 flex-1 flex flex-col text-center bg-gradient-to-br from-emerald-100/70 to-cyan-100/70 border border-emerald-300/50">
+        <p class="text-[10.5px] eyebrow text-emerald-700 mb-1.5">STEP 2</p>
+        <p class="text-[13px] font-bold text-slate-900 leading-snug mb-2">Multi-Dept<br />ChromaDB</p>
+        <p class="text-[10.5px] text-slate-600 leading-snug mt-auto">Ko-SRoBERTa 임베딩 기반 3개 학과 편람 벡터 검색</p>
+      </div>
+      <div class="flex items-center text-emerald-600"><i data-lucide="chevron-right" class="w-5 h-5"></i></div>
+      <div class="rounded-xl p-4 flex-1 flex flex-col text-center bg-gradient-to-br from-emerald-100/70 to-cyan-100/70 border border-emerald-300/50">
+        <p class="text-[10.5px] eyebrow text-emerald-700 mb-1.5">STEP 3</p>
+        <p class="text-[13px] font-bold text-slate-900 leading-snug mb-2">신뢰도 컷오프<br />가드레일</p>
+        <p class="text-[10.5px] text-slate-600 leading-snug mt-auto">코사인 유사도 20% 미만 시 안전 거절</p>
+      </div>
+      <div class="flex items-center text-emerald-600"><i data-lucide="chevron-right" class="w-5 h-5"></i></div>
+      <div class="rounded-xl p-4 flex-1 flex flex-col text-center bg-gradient-to-br from-emerald-100/70 to-cyan-100/70 border border-emerald-300/50">
+        <p class="text-[10.5px] eyebrow text-emerald-700 mb-1.5">STEP 4</p>
+        <p class="text-[13px] font-bold text-slate-900 leading-snug mb-2">Deterministic<br />Llama 3.1</p>
+        <p class="text-[10.5px] text-slate-600 leading-snug mt-auto">Temperature=0.0으로 환각 위험 최소화</p>
+      </div>
+      <div class="flex items-center text-emerald-600"><i data-lucide="chevron-right" class="w-5 h-5"></i></div>
+      <div class="glass rounded-xl p-4 flex-1 flex flex-col text-center">
+        <p class="text-[10.5px] eyebrow text-slate-500 mb-1.5">STEP 5</p>
+        <p class="text-[13px] font-bold text-slate-900 leading-snug mb-2">Grounded<br />Citation</p>
+        <p class="text-[10.5px] text-slate-500 leading-snug mt-auto">조항 원문 + 실측 유사도(%) 1:1 렌더링</p>
+      </div>
+    </div>
+
+    <div class="glass rounded-2xl p-6 flex items-center gap-4 mb-4">
+      <i data-lucide="shield-alert" class="w-6 h-6 text-red-600 shrink-0"></i>
+      <p class="text-base text-slate-700"><span class="text-slate-900 font-semibold">결함 방어 (Fault-Tolerant)</span> — Ollama 생성이 실패해도 근거 검색은 항상 성공, 근거 조항만이라도 즉시 반환</p>
+    </div>
+    <div class="rounded-2xl p-6 flex items-center gap-4 bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200">
+      <i data-lucide="server-cog" class="w-6 h-6 text-emerald-600 shrink-0"></i>
+      <p class="text-base text-slate-700"><span class="text-slate-900 font-semibold">100% 로컬 구동</span> — Llama 3.1(오픈소스 경량 모델)을 Ollama로 로컬 환경에서 직접 실행해 API 비용 0원 &amp; 질의 내용이 외부 서버로 전송되지 않아 데이터 보안 유지</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 5 : 기술 스택 & 인프라 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">04. 기술 스택 &amp; 인프라</div>
+    <h2 class="text-[30px] font-bold text-slate-900 mb-2 leading-snug">100% 로컬 구동과 고신뢰성을 보장하는 기술 스택</h2>
+    <p class="text-sm text-slate-500 mb-5">외부 종속성 없이 보안과 비용(0원)을 해결하고, 한국어 학사 규정 정합성을 극대화한 오픈소스 아키텍처</p>
+
+    <div class="grid grid-cols-2 gap-5 flex-1">
+      <!-- CARD 1 : LLM & Local Inference -->
+      <div class="glass rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
+            <i data-lucide="cpu" class="w-5 h-5 text-emerald-600"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">LLM &amp; Local Inference</h3>
+            <span class="text-xs font-mono text-emerald-700 font-semibold">Llama 3.1 (8B) + Ollama</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mb-2">핵심 역할 · 결정론적(Deterministic) 텍스트 생성</p>
+        <div class="space-y-1.5 mt-auto">
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">Temperature=0.0 제어로 환각 현상 극소화</p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">상용 API 종속 탈피 ➔ 로컬 환경에서 직접 구동해 <span class="font-bold text-slate-900">API 비용 0원</span> &amp; 질의 내용 외부 미전송</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2 : Embedding & Vector DB -->
+      <div class="glass rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-lg bg-cyan-50 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5 text-cyan-600"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Embedding &amp; Vector DB</h3>
+            <span class="text-xs font-mono text-cyan-700 font-semibold">Ko-SRoBERTa + ChromaDB</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mb-2">핵심 역할 · 학사 규정 고밀도 벡터 임베딩 및 고속 검색</p>
+        <div class="space-y-1.5 mt-auto">
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">한국어 학사·법령 어휘에 최적화된 Dense 임베딩 적용</p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">편람 코퍼스 전체(<span class="font-bold text-slate-900">k=12</span>) 실시간 코사인 유사도 검색 지원</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3 : Agentic Framework -->
+      <div class="glass rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
+            <i data-lucide="network" class="w-5 h-5 text-emerald-600"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Agentic Framework</h3>
+            <span class="text-xs font-mono text-emerald-700 font-semibold">FastAPI + Python (자체 구현)</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mb-2">핵심 역할 · 멀티턴 문맥 버퍼 및 라우팅 오케스트레이션</p>
+        <div class="space-y-1.5 mt-auto">
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">대화 이력 버퍼링으로 이전 질문의 학과 맥락 자동 유지</p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">질문 의도에 따른 3개 학과 도메인 자연어 라우팅 제어</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4 : Guardrails & Frontend -->
+      <div class="glass rounded-2xl p-5 flex flex-col">
+        <div class="flex items-center gap-3 mb-2">
+          <div class="w-10 h-10 rounded-lg bg-cyan-50 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5 text-cyan-600"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Guardrails &amp; Frontend</h3>
+            <span class="text-xs font-mono text-cyan-700 font-semibold">Custom Guardrails + Tailwind CSS</span>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mb-2">핵심 역할 · 신뢰도 검증 및 1:1 Citation UI 렌더링</p>
+        <div class="space-y-1.5 mt-auto">
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">유사도 20% 미만 시 안전 거절 Fallback 가드레일 작동</p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug">답변 하단 공식 편람 조항 및 실측 유사도(%) 실시간 시각화</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl p-4 flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 mt-5">
+      <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+      <p class="text-sm text-slate-700 font-medium">
+        <span class="font-bold text-emerald-800">[인프라 특징]</span> 폐쇄망 로컬 실행 가능 · 개인정보 미수집 설계(Zero-PII) · API 비용 0원
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 6 : 비교 매트릭스 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">05. 솔루션 비교</div>
+    <h2 class="text-[30px] font-bold text-slate-900 mb-8 leading-snug">왜 기존 ChatGPT나 일반 계산기로는 학사 사고를 막을 수 없는가?</h2>
+
+    <div class="glass rounded-2xl overflow-hidden flex-1">
+      <table class="w-full h-full text-left border-collapse">
+        <thead>
+          <tr class="bg-slate-100">
+            <th class="px-6 py-4 text-sm font-semibold text-slate-700 w-[22%] border-b border-slate-200">비교 항목</th>
+            <th class="px-6 py-4 text-sm font-semibold text-slate-700 border-b border-slate-200">범용 AI 챗봇</th>
+            <th class="px-6 py-4 text-sm font-semibold text-slate-700 border-b border-slate-200">단순 졸업 계산기</th>
+            <th class="px-6 py-4 text-sm font-bold text-emerald-900 bg-emerald-100 border-b border-slate-200 border-l-2 border-l-emerald-400">GraduMate SCNU</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          <tr>
+            <td class="px-6 py-4 font-semibold text-slate-800">대화 방식</td>
+            <td class="px-6 py-4 text-slate-600">1회성 단답형 Q&amp;A</td>
+            <td class="px-6 py-4 text-slate-600">폼 수동 입력</td>
+            <td class="px-6 py-4 font-semibold text-emerald-900 bg-emerald-50 border-l-2 border-l-emerald-400">멀티턴 맥락 기억 (Memory)</td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 font-semibold text-slate-800">학과 지원</td>
+            <td class="px-6 py-4 text-slate-600">학습 안 된 학과는 부정확</td>
+            <td class="px-6 py-4 text-slate-600">학과별 규칙 하드코딩</td>
+            <td class="px-6 py-4 font-semibold text-emerald-900 bg-emerald-50 border-l-2 border-l-emerald-400">3대 학부 자연어 라우팅</td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 font-semibold text-slate-800">신뢰성 / 환각 제어</td>
+            <td class="px-6 py-4 text-slate-600">환각 위험 존재</td>
+            <td class="px-6 py-4 text-slate-600">단순 사칙연산만</td>
+            <td class="px-6 py-4 font-semibold text-emerald-900 bg-emerald-50 border-l-2 border-l-emerald-400">Temperature 0 + 1:1 조항 Citation</td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 font-semibold text-slate-800">독소조항 탐지</td>
+            <td class="px-6 py-4 text-slate-600">불가</td>
+            <td class="px-6 py-4 text-slate-600">불가 (상한선 미반영)</td>
+            <td class="px-6 py-4 font-semibold text-emerald-900 bg-emerald-50 border-l-2 border-l-emerald-400">교양 46학점 상한 등 실제 검증</td>
+          </tr>
+          <tr>
+            <td class="px-6 py-4 font-semibold text-slate-800">데이터 결합도</td>
+            <td class="px-6 py-4 text-slate-600">수동 텍스트 복사 필요</td>
+            <td class="px-6 py-4 text-slate-600">성적표 전체 수동 입력</td>
+            <td class="px-6 py-4 font-semibold text-emerald-900 bg-emerald-50 border-l-2 border-l-emerald-400">편람 원문 전체 벡터 인덱싱 완료</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 7 : 신뢰성 검증 설계 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">06. 신뢰성 검증 설계</div>
+    <h2 class="text-[30px] font-bold text-slate-900 mb-2 leading-snug">LLM 취약점을 겨냥한 3대 영역 · 14개 검증 시나리오</h2>
+    <p class="text-sm text-slate-500 mb-6">단순 질의응답을 넘어, 정보 날조와 학과 간 혼동을 철저히 검증하기 위해 설계했습니다.</p>
+
+    <div class="grid grid-cols-3 gap-5 flex-1">
+      <!-- CARD 1 : 학과별 사실 확인 -->
+      <div class="glass rounded-2xl p-5 flex flex-col">
+        <h3 class="text-base font-bold text-slate-900 mb-2">📋 학과별 사실 확인 <span class="text-emerald-700">(9개 시나리오)</span></h3>
+        <span class="inline-block self-start px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10.5px] font-semibold mb-3 leading-snug">학과 간 미세한 과목명·학점 교차 오염 방지</span>
+        <div class="space-y-2">
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug"><span class="font-mono text-slate-500">"인공지능공학부 졸업하려면 총 몇 학점이야?"</span> → <span class="font-bold text-slate-900">130학점</span> 정합성</p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug"><span class="font-mono text-slate-500">"전기공학 vs 전자공학 캡스톤 과목명이 뭐야?"</span> → <span class="font-bold text-slate-900">'종합설계Ⅰ·Ⅱ'</span> vs <span class="font-bold text-slate-900">'종합설계1·2'</span> 표기 분리</p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug"><span class="font-mono text-slate-500">"교양 최대 인정 학점이 몇 점이야?"</span> → 제19조 <span class="font-bold text-slate-900">46학점</span> 상한선 확인</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2 : 환각 방어 함정 -->
+      <div class="glass rounded-2xl p-5 flex flex-col">
+        <h3 class="text-base font-bold text-slate-900 mb-2">🛡️ 환각 방어 함정 <span class="text-emerald-700">(4개 시나리오)</span></h3>
+        <span class="inline-block self-start px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10.5px] font-semibold mb-3 leading-snug">없는 과목/규정 질의 시 지어내지 않고 안전 거절</span>
+        <div class="space-y-2">
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug"><span class="font-mono text-slate-500">"인공지능수학은 몇 학점이야?"</span> → 미존재 과목 <span class="font-bold text-slate-900">학점 날조 차단</span></p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug"><span class="font-mono text-slate-500">"조기졸업 평점 기준 알려줘"</span> → 편람 미기재 <span class="font-bold text-slate-900">조항 생성 차단</span></p>
+          </div>
+          <div class="flex items-start gap-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+            <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+            <p class="text-xs text-slate-700 leading-snug"><span class="font-mono text-slate-500">"파이썬 대체 인정 과목 알려줘"</span> → 실제 인정 과목(<span class="font-bold text-slate-900">컴퓨터프로그래밍</span>) 연계</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3 : 대화 맥락 유지 -->
+      <div class="glass rounded-2xl p-5 flex flex-col">
+        <h3 class="text-base font-bold text-slate-900 mb-2">💬 대화 맥락 유지 <span class="text-emerald-700">(1개 시나리오)</span></h3>
+        <span class="inline-block self-start px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10.5px] font-semibold mb-3 leading-snug">학과명을 다시 말하지 않아도 이전 대화 문맥 고정</span>
+        <div class="rounded-lg bg-slate-50 border border-slate-200 p-3 space-y-1.5 text-xs font-mono leading-snug">
+          <p class="text-slate-500">1차 · "전자공학과 전공필수는 몇 학점이야?"</p>
+          <p class="text-emerald-700 font-semibold">AI · "36학점입니다"</p>
+          <p class="text-slate-500 mt-1.5">2차 · "그럼 전공필수는 몇 개야?"</p>
+          <p class="text-emerald-700 font-semibold">AI · "전자공학과 기준 12개입니다"</p>
+        </div>
+        <div class="flex items-start gap-2 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 mt-auto">
+          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0"></i>
+          <p class="text-xs text-emerald-800 leading-snug"><span class="font-bold">검증 포인트</span> — 학과명 재언급 없이 <span class="font-bold">"전자공학과 12개"</span>로 맥락 자동 유지</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 8 : 14건 실증 테스트 원장 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">07. 14건 대표 질문 검증 결과</div>
+    <h2 class="text-[30px] font-bold text-slate-900 mb-2 leading-snug">학생들이 자주 묻는 14가지 대표 질문 검증 결과</h2>
+    <p class="text-sm text-slate-500 mb-5">학과별 규정 확인부터 환각 유도 질문까지, 학생들이 자주 묻는 14가지 상황을 직접 검증했습니다.</p>
+
+    <div class="grid grid-cols-2 gap-4 flex-1">
+      <!-- LEFT TABLE : 01-07 -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="px-3 py-2 text-[11px] font-bold text-slate-700 border-b border-slate-200 w-[15%]">구분</th>
+              <th class="px-3 py-2 text-[11px] font-bold text-slate-700 border-b border-slate-200 w-[47%]">실제 질의 내용</th>
+              <th class="px-3 py-2 text-[11px] font-bold text-slate-700 border-b border-slate-200">검증 결과</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">01</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"인공지능공학부 전공필수 과목이 뭐야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"이매지니어 프로젝트" 포함 <span class="font-bold text-emerald-700">정확</span></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">02</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"인공지능공학부 졸업하려면 총 몇 학점이야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"130학점"</span> 정확</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">03</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"인공지능공학부 전공트랙 꼭 다 들어야 해?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"의무 아님"</span> <span class="text-slate-400">(후보 풀 확대로 해결)</span></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">04</span><span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9.5px] font-bold w-fit whitespace-nowrap">환각방지</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"파이썬프로그래밍 대체 인정 과목 알려줘"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"컴퓨터프로그래밍및실습"</span> <span class="text-slate-400">(조항 재작성으로 해결)</span></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">05</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"전기공학과 전공필수 과목 몇 개야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"12개"</span> 정확</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">06</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"전기공학과 캡스톤디자인 과목 이름이 뭐야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"종합설계Ⅰ·Ⅱ"</span> <span class="text-slate-400">(전자과와 분리)</span></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">07</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"전자공학과 전공필수는 몇 학점이야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"36학점"</span> 정확</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RIGHT TABLE : 08-14 -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100">
+              <th class="px-3 py-2 text-[11px] font-bold text-slate-700 border-b border-slate-200 w-[15%]">구분</th>
+              <th class="px-3 py-2 text-[11px] font-bold text-slate-700 border-b border-slate-200 w-[47%]">실제 질의 내용</th>
+              <th class="px-3 py-2 text-[11px] font-bold text-slate-700 border-b border-slate-200">검증 결과</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">08</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"전자공학과 캡스톤디자인 과목 이름이 뭐야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"종합설계1·2"</span> <span class="text-slate-400">(전기과와 분리)</span></td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">09</span><span class="px-1.5 py-0.5 rounded bg-cyan-100 text-cyan-800 text-[9.5px] font-bold w-fit whitespace-nowrap">멀티턴</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">(전자과 질의 후) "그럼 전공필수는 몇 개야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"전자공학과 12개/36학점"</span> 맥락 유지</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">10</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"교양 최대 인정 학점이 몇 점이야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"46학점"</span> 정확</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">11</span><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9.5px] font-bold w-fit whitespace-nowrap">사실확인</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"복수전공 하려면 최소 몇 학점 필요해?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug"><span class="font-bold text-emerald-700">"36학점"</span> 정확</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">12</span><span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9.5px] font-bold w-fit whitespace-nowrap">환각방지</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"조기졸업 하려면 평점이 몇 점 이상이어야 해?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">편람 미기재 규정 <span class="font-bold text-emerald-700">"조항 없음"</span> 정상 거절</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">13</span><span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9.5px] font-bold w-fit whitespace-nowrap">환각방지</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"인공지능수학은 몇 학점이야?"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">미존재 과목 <span class="font-bold text-emerald-700">"과목 없음"</span> 정상 거절</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 align-top"><div class="flex flex-col gap-1"><span class="font-mono text-[11px] font-bold text-slate-400">14</span><span class="px-1.5 py-0.5 rounded bg-red-100 text-red-800 text-[9.5px] font-bold w-fit whitespace-nowrap">환각방지</span></div></td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">"안녕"</td>
+              <td class="px-3 py-2 text-xs text-slate-700 leading-snug">근거 조항 날조 없이 <span class="font-bold text-emerald-700">일상 응답</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 9 : 결함 해결 & 기대효과 -->
+  <section class="slide">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-4">08. 테스트 결과 &amp; 결함 해결</div>
+    <h2 class="text-[32px] font-bold text-slate-900 mb-6 leading-snug">14건 실증 검증 완료 및 2대 핵심 기술 결함 해결</h2>
+
+    <div class="rounded-2xl p-5 flex items-center gap-4 bg-gradient-to-r from-emerald-50 to-cyan-50 border border-emerald-200 mb-6">
+      <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-600 shrink-0"></i>
+      <p class="text-sm text-slate-700 font-medium leading-relaxed">
+        라이브 HTTP 14건 테스트 진행 ➔ 1차 발견 결함 2건에 대한 원인 분석 및 아키텍처 개선을 통해 3라운드 재검증 완료
+        <span class="font-bold text-emerald-800">(결함 해결 2 / 2 건)</span>
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-5 mb-6">
+      <div class="glass rounded-2xl p-6 flex flex-col">
+        <h3 class="text-lg font-bold text-slate-900 mb-3">결함 #01 : 검색 단계 누락 <span class="text-slate-500 font-semibold text-sm">(Retrieval Miss)</span></h3>
+        <div class="space-y-2 text-xs text-slate-700 leading-relaxed">
+          <p><span class="font-bold text-red-600">현상</span> — "AI트랙 의무 여부" 질의 시 핵심 결론인 <span class="font-bold text-slate-900">'필수 여부(의무 아님)'</span> 누락</p>
+          <p><span class="font-bold text-amber-600">원인</span> — 정답 조항(유사도 <span class="font-bold text-slate-900">53.0%</span>)이 상위 4개 컷오프에서 <span class="font-bold text-slate-900">1.1%p 차이(5위)</span>로 탈락</p>
+          <p><span class="font-bold text-emerald-700">해결</span> — 검색 후보 풀을 코퍼스 전체(<span class="font-bold text-slate-900">k=12</span>)로 확대하고 LLM 컨텍스트를 <span class="font-bold text-slate-900">4개 → 5개</span>로 확장</p>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl p-6 flex flex-col">
+        <h3 class="text-lg font-bold text-slate-900 mb-3">결함 #02 : 생성 단계 무시 <span class="text-slate-500 font-semibold text-sm">(Generation Miss)</span></h3>
+        <div class="space-y-2 text-xs text-slate-700 leading-relaxed">
+          <p><span class="font-bold text-red-600">현상</span> — 파이썬 대체과목 조항을 유사도 1위(<span class="font-bold text-slate-900">54.8%</span>)로 검색 성공 후에도 LLM이 <span class="font-bold text-slate-900">"과목 없음"</span> 출력</p>
+          <p><span class="font-bold text-amber-600">원인</span> — 조항 원문이 <span class="font-bold text-slate-900">"해당 과목 없음"</span> 부정문으로 시작되어 뒤따르는 대안 정보를 무시</p>
+          <p><span class="font-bold text-emerald-700">해결</span> — 대체 인정 과목이 먼저 오도록 <span class="font-bold text-slate-900">'긍정 정보 우선'</span>으로 조항 재작성 및 프롬프트 가드레일 보강</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl p-4 flex items-center gap-3 bg-amber-50 border border-amber-200 mb-6">
+      <i data-lucide="search" class="w-5 h-5 text-amber-600 shrink-0"></i>
+      <p class="text-xs text-slate-700 leading-relaxed">
+        <span class="font-bold text-amber-700">추가 발견 (수정 예정)</span> — 같은 질문 템플릿으로 여러 학과를 연달아 물으면, 검색은 정확해도 생성 단계에서 직전 학과의 표기(로마숫자 Ⅰ·Ⅱ vs 아라비아숫자 1·2)가 새 학과 답변에 섞이는 엣지케이스를 자체 테스트로 발견했습니다. 원인(대화 이력 속 직전 답변 표기 재사용)은 규명했고, 코드 레벨 수정을 다음 단계로 계획 중입니다.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-3 mt-auto">
+      <span class="px-4 py-2.5 rounded-xl glass text-sm font-medium text-slate-700"><span class="font-bold text-emerald-700">[학생]</span> 졸업 지연 사고 예방</span>
+      <span class="px-4 py-2.5 rounded-xl glass text-sm font-medium text-slate-700"><span class="font-bold text-cyan-700">[대학]</span> 조교실 단순 반복 민원 경감</span>
+      <span class="px-4 py-2.5 rounded-xl glass text-sm font-medium text-slate-700"><span class="font-bold text-emerald-700">[확장성]</span> 50개 전 학과 무학습 수평 확장</span>
+    </div>
+  </section>
+
+  <!-- ============================================================ SLIDE 10 : 결론 및 Q&A -->
+  <section class="slide" style="justify-content:center;">
+    <div class="text-base font-extrabold tracking-wide px-4 py-2 rounded-xl bg-emerald-100/90 text-emerald-900 border border-emerald-300 inline-block shadow-sm mb-6">09. 결론</div>
+    <p class="text-[40px] font-bold text-slate-900 leading-tight max-w-[980px] mb-12">
+      가장 뼈아픈 실제 고통을,<br />
+      <span class="grad-text">근거로 검증하는 RAG 기술</span>로 해결합니다.
+    </p>
+
+    <div class="space-y-4 mb-14">
+      <div class="flex items-center gap-4">
+        <i data-lucide="check" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+        <p class="text-lg text-slate-700">6학점 소멸 실화에서 출발한 명확한 문제 해결</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <i data-lucide="check" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+        <p class="text-lg text-slate-700">대화 맥락(Memory)을 이해하는 3대 학부 통합 에이전트</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <i data-lucide="check" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+        <p class="text-lg text-slate-700">1:1 법령 Citation 매핑으로 완성한 높은 신뢰도</p>
+      </div>
+    </div>
+
+    <div class="inline-flex items-center gap-2 self-start px-5 py-2.5 rounded-full glass">
+      <i data-lucide="mic" class="w-4 h-4 text-cyan-600"></i>
+      <span class="text-sm font-semibold text-slate-700">GraduMate SCNU · Q&amp;A</span>
+    </div>
+  </section>
+
+</div>
+
+<!-- nav chrome -->
+<div id="nav" class="glass">
+  <button id="prevBtn" aria-label="이전 슬라이드"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+  <span id="counter">1 / 10</span>
+  <button id="nextBtn" aria-label="다음 슬라이드"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let current = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  function go(delta) {
+    current = Math.min(Math.max(current + delta, 0), slides.length - 1);
+    render();
+  }
+
+  function fitToViewport() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    slides.forEach((s) => {
+      s.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    });
+  }
+
+  window.addEventListener('resize', fitToViewport);
+  fitToViewport();
+  render();
+
+  document.getElementById('prevBtn').addEventListener('click', () => go(-1));
+  document.getElementById('nextBtn').addEventListener('click', () => go(1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') go(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+  });
+
+  document.getElementById('deck').addEventListener('click', (e) => {
+    if (e.target.closest('#nav')) return;
+    go(1);
+  });
+</script>
+
+</body>
+</html>
