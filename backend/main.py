@@ -17,9 +17,9 @@
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 
-import ollama
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -29,7 +29,19 @@ from .rules_data import CATALOG_SOURCE
 
 logger = logging.getLogger("gradumate")
 
+# 로컬 개발("ollama", 기본값)과 배포("groq")를 환경변수 하나로 전환한다. Ollama는
+# 8GB+ RAM이 필요해 무료 클라우드 플랫폼에서 못 돌리므로, 배포 시에는 동일 계열
+# 모델을 호스팅해주는 Groq API를 대신 호출한다 - 프롬프트/파이프라인은 100% 동일.
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "ollama")
 OLLAMA_MODEL = "llama3.1"
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.1-8b-instant")
+
+if LLM_PROVIDER == "groq":
+    from groq import Groq
+
+    _groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
+else:
+    import ollama
 TOP_K = 5
 # 코퍼스 전체(11개 청크)를 커버할 만큼 넉넉히 가져온다 - 학과 필터링 이전에 정답 청크가
 # 후보 풀에서부터 빠지는 걸 막기 위함. 실측 테스트에서 정답 청크가 5위(53.0%)로 상위
@@ -132,19 +144,28 @@ def _build_messages(question: str, history: list[ChatTurn], search_results: list
 
 
 def _call_ollama(question: str, history: list[ChatTurn], search_results: list[dict]) -> str | None:
-    """Ollama로 답변을 생성한다. 어떤 이유로든 실패하면 None을 돌려줘 Fallback 문구를 쓰게 한다."""
+    """LLM으로 답변을 생성한다. 어떤 이유로든 실패하면 None을 돌려줘 Fallback 문구를 쓰게 한다.
+
+    RAG 답변은 창의성보다 근거 충실도가 중요하므로 temperature를 낮춰 "근거가
+    있는데도 모른다고 하는" 변동성을 줄인다 - Ollama/Groq 둘 다 동일하게 적용.
+    """
     messages = _build_messages(question, history, search_results)
     try:
+        if LLM_PROVIDER == "groq":
+            response = _groq_client.chat.completions.create(
+                model=GROQ_MODEL,
+                messages=messages,
+                temperature=0,
+            )
+            return response.choices[0].message.content.strip()
         response = ollama.chat(
             model=OLLAMA_MODEL,
             messages=messages,
-            # RAG 답변은 창의성보다 근거 충실도가 중요하므로 temperature를 낮춰
-            # "근거가 있는데도 모른다고 하는" 변동성을 줄인다.
             options={"temperature": 0},
         )
         return response["message"]["content"].strip()
-    except Exception as exc:  # noqa: BLE001 - Ollama 미실행/모델 미설치 등 모든 실패를 방어
-        logger.warning("Ollama 호출 실패, fallback 답변으로 대체합니다: %s", exc)
+    except Exception as exc:  # noqa: BLE001 - LLM 미실행/키 누락 등 모든 실패를 방어
+        logger.warning("LLM 호출 실패(%s), fallback 답변으로 대체합니다: %s", LLM_PROVIDER, exc)
         return None
 
 
