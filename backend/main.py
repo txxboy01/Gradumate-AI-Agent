@@ -23,6 +23,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .rag_engine import EMBEDDING_MODEL_NAME, CatalogRAGEngine
@@ -30,9 +32,6 @@ from .rules_data import CATALOG_SOURCE
 
 logger = logging.getLogger("gradumate")
 
-# 로컬 개발("ollama", 기본값)과 배포("groq")를 환경변수 하나로 전환한다. Ollama는
-# 8GB+ RAM이 필요해 무료 클라우드 플랫폼에서 못 돌리므로, 배포 시에는 동일 계열
-# 모델을 호스팅해주는 Groq API를 대신 호출한다 - 프롬프트/파이프라인은 100% 동일.
 LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "ollama")
 OLLAMA_MODEL = "llama3.1"
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b")
@@ -43,24 +42,12 @@ if LLM_PROVIDER == "groq":
     _groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
 else:
     import ollama
+
 TOP_K = 5
-# 코퍼스 전체(11개 청크)를 커버할 만큼 넉넉히 가져온다 - 학과 필터링 이전에 정답 청크가
-# 후보 풀에서부터 빠지는 걸 막기 위함. 실측 테스트에서 정답 청크가 5위(53.0%)로 상위
-# 후보엔 있었지만 TOP_K=4로 자르는 과정에서 1.1%p 차이로 누락된 사례를 확인했다.
 CANDIDATE_K = 12
-
-# 코사인 유사도가 이 아래면 "검색은 됐지만 사실상 무관한 결과"로 간주한다. 실측 테스트에서
-# 실제로 관련된 질문은 전부 44% 이상, "안녕" 같은 무관한 입력은 6% 이하로 나와 그 사이에
-# 뚜렷한 간격이 있었다. 이 문턱값이 없으면 LLM이 무관한 조항을 억지로 근거처럼 써서
-# 엉뚱한 답을 만들어낸다.
 MIN_RELEVANT_SIMILARITY = 20.0
-
-# "전기공학과"/"전자공학과"처럼 한 글자 차이인 학과명은 문장임베딩만으로는 자주 헷갈린다
-# (실측 테스트에서 전자공학과 질문에 전기공학과 조항이 상위로 잡히는 오류를 확인함).
-# 질문에 학과명이 명시돼 있으면 그 학과 조항을 우선 노출하는 키워드 재정렬을 추가한다.
 DEPARTMENT_NAMES = ["인공지능공학부", "전기공학과", "전자공학과"]
-
-MAX_HISTORY_MESSAGES = 6  # 최근 3턴(사용자+AI) 정도만 유지 - 프롬프트가 무한정 길어지지 않게
+MAX_HISTORY_MESSAGES = 6
 
 GREETING_ANSWER = (
     "안녕하세요! 국립순천대학교 2023학년도 교육과정 편람 기반 학사규정 챗봇입니다. "
@@ -106,6 +93,36 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ----------------------------------------------------
+# [추가된 부분] 정적 파일 및 메인 화면(루트 /) 마운트
+# ----------------------------------------------------
+if os.path.exists("frontend"):
+    app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
+
+
+@app.get("/")
+def read_root():
+    """브라우저로 서버 기본 주소 접속 시 챗봇 UI HTML을 띄운다."""
+    # 1. frontend 폴더 안에 index.html이 있는 경우
+    if os.path.exists("frontend/index.html"):
+        return FileResponse("frontend/index.html")
+    # 2. 최상위 루트에 index.html이 있는 경우
+    elif os.path.exists("index.html"):
+        return FileResponse("index.html")
+    # 3. 발표자료 파일이 있는 경우
+    elif os.path.exists("presentation_3_2_2.html"):
+        return FileResponse("presentation_3_2_2.html")
+    return {"message": "GraduMate Backend Running (No index.html found)"}
+
+
+@app.get("/presentation")
+def read_presentation():
+    """발표자료 슬라이드 바로가기"""
+    if os.path.exists("presentation_3_2_2.html"):
+        return FileResponse("presentation_3_2_2.html")
+    return {"message": "Presentation file not found"}
+# ----------------------------------------------------
+
 
 class ChatTurn(BaseModel):
     role: str  # "user" | "assistant"
@@ -123,9 +140,6 @@ class ChatResponse(BaseModel):
 
 
 def _build_retrieval_query(message: str, history: list[ChatTurn]) -> str:
-    """후속 질문("그럼 전공필수는 몇 개야?")도 이전 턴의 학과명 등 맥락을 이어받아 검색되도록,
-    직전 사용자 발화를 붙여서 검색 전용 쿼리를 만든다. LLM에게 보여줄 [질문] 텍스트는
-    건드리지 않는다 - 검색(_search_relevant_chunks)에만 쓰는 별도 문자열이다."""
     prior_user_messages = [turn.content for turn in history if turn.role == "user"]
     if not prior_user_messages:
         return message
@@ -145,11 +159,6 @@ def _build_messages(question: str, history: list[ChatTurn], search_results: list
 
 
 def _call_ollama(question: str, history: list[ChatTurn], search_results: list[dict]) -> str | None:
-    """LLM으로 답변을 생성한다. 어떤 이유로든 실패하면 None을 돌려줘 Fallback 문구를 쓰게 한다.
-
-    RAG 답변은 창의성보다 근거 충실도가 중요하므로 temperature를 낮춰 "근거가
-    있는데도 모른다고 하는" 변동성을 줄인다 - Ollama/Groq 둘 다 동일하게 적용.
-    """
     messages = _build_messages(question, history, search_results)
     try:
         if LLM_PROVIDER == "groq":
@@ -165,20 +174,12 @@ def _call_ollama(question: str, history: list[ChatTurn], search_results: list[di
             options={"temperature": 0},
         )
         return response["message"]["content"].strip()
-    except Exception as exc:  # noqa: BLE001 - LLM 미실행/키 누락 등 모든 실패를 방어
+    except Exception as exc:
         logger.warning("LLM 호출 실패(%s), fallback 답변으로 대체합니다: %s", LLM_PROVIDER, exc)
         return None
 
 
 def _search_relevant_chunks(question: str) -> list[dict]:
-    """벡터 검색 + 학과명 키워드 필터링(하이브리드).
-
-    화면에 노출되는 similarity는 이 함수에서 절대 건드리지 않는다 - 그대로 real 값이다.
-    질문에 학과명이 있으면 다른 특정 학과 조항은 후보에서 아예 제외한다(우선순위만 바꾸는
-    정도로는 부족했다 - 여러 학과 조항이 한 프롬프트에 같이 들어가면 LLM이 두 학과 수치를
-    섞어서 엉뚱한 학과 이름으로 답하는 사례를 실측 테스트에서 확인했다). 학과명이 없는
-    일반(학과 비특정) 조항은 그대로 후보에 남긴다.
-    """
     candidates = catalog_rag_engine.search_with_similarity(question, k=CANDIDATE_K)
     mentioned = [name for name in DEPARTMENT_NAMES if name in question]
 
@@ -197,14 +198,11 @@ def _search_relevant_chunks(question: str) -> list[dict]:
 
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
-    # 1단계: ChromaDB 벡터 검색 + 학과명 키워드 재정렬 (결정론적, 실측 코사인 유사도는 그대로 노출)
-    # 검색 쿼리는 직전 사용자 발화를 합쳐 후속 질문의 맥락(예: 학과명)을 이어받는다.
     retrieval_query = _build_retrieval_query(request.message, request.history)
     search_results = _search_relevant_chunks(retrieval_query)
 
     best_similarity = max((item["similarity"] for item in search_results), default=0.0)
     if best_similarity < MIN_RELEVANT_SIMILARITY:
-        # 가장 가까운 결과조차 사실상 무관하다 - 억지로 근거인 척하지 않고 인사/안내로 답한다.
         return ChatResponse(answer=GREETING_ANSWER, citations=[])
 
     citations = [
@@ -219,7 +217,6 @@ def chat(request: ChatRequest) -> ChatResponse:
         for item in search_results
     ]
 
-    # 2단계: Ollama 답변 생성 (이전 대화 턴 포함) - 실패해도 위에서 구한 citations는 그대로 반환
     answer = _call_ollama(request.message, request.history, search_results) or FALLBACK_ANSWER
 
     return ChatResponse(answer=answer, citations=citations)
